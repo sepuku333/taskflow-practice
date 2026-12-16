@@ -19,6 +19,7 @@ add_library(taskflow_core
     src/logger.cpp
     src/events.cpp
     src/cli.cpp
+    src/analytics.cpp
 )
 
 add_executable(taskflow_cli main.cpp)

@@ -6,9 +6,6 @@
 #include "manager.hpp"
 
 namespace taskflow {
-    /**
-     * @brief Консольный контроллер с таблицей диспетчеризации команд.
-     */
     class CLIController {
     private:
         TaskManager& manager_;
@@ -22,6 +19,7 @@ namespace taskflow {
         bool cmd_del(std::istringstream& iss);
         bool cmd_stats(std::istringstream& iss);
         bool cmd_filter(std::istringstream& iss);
+        bool cmd_report(std::istringstream& iss);
 
     public:
         explicit CLIController(TaskManager& manager);

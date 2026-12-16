@@ -1,17 +1,18 @@
 ﻿"""Интерактивный CLI-контроллер на базе таблицы диспетчеризации команд."""
 
 import shlex
-from typing import Callable, Dict, List
+from typing import Callable, Dict, List, Optional
+from taskflow.analytics import AnalyticsService
 from taskflow.exceptions import TaskFlowError
 from taskflow.manager import TaskManager
 from taskflow.models import Task
 
-
 class CLIController:
     """Контроллер обработки пользовательских команд терминала."""
 
-    def __init__(self, manager: TaskManager) -> None:
+    def __init__(self, manager: TaskManager, analytics: Optional[AnalyticsService] = None) -> None:
         self._manager = manager
+        self._analytics = analytics or AnalyticsService()
         self._commands: Dict[str, Callable[[List[str]], bool]] = {
             "add": self._cmd_add,
             "list": self._cmd_list,
@@ -21,6 +22,7 @@ class CLIController:
             "stats": self._cmd_stats,
             "filter": self._cmd_filter,
             "tag": self._cmd_tag,
+            "report": self._cmd_report,
             "exit": self._cmd_exit,
         }
 
@@ -88,18 +90,25 @@ class CLIController:
         self._print_tasks(self._manager.get_by_tag(args[0]))
         return True
 
+    def _cmd_report(self, args: List[str]) -> bool:
+        tasks = self._manager.get_all_tasks()
+        print(self._analytics.format_markdown(tasks))
+        if args:
+            saved = self._analytics.export_markdown(tasks, args[0])
+            print(f"Отчет экспортирован в файл: {saved}")
+        return True
+
     def _cmd_exit(self, _args: List[str]) -> bool:
         print("Выход из TaskFlow.")
         return False
 
     def handle_command(self, raw_line: str) -> bool:
-        """Разобрать строку ввода и вызвать обработчик из таблицы команд."""
         parts = shlex.split(raw_line.strip())
         if not parts:
             return True
         handler = self._commands.get(parts[0].lower())
         if handler is None:
-            print("Команды: add, list, done, del, undo, stats, filter, tag, exit")
+            print("Команды: add, list, done, del, undo, stats, filter, tag, report, exit")
             return True
         try:
             return handler(parts[1:])
@@ -110,8 +119,7 @@ class CLIController:
         return True
 
     def run(self) -> None:
-        """Запустить главный цикл чтения команд."""
-        print("Команды: add, list, done, del, undo, stats, filter, tag, exit")
+        print("Команды: add, list, done, del, undo, stats, filter, tag, report, exit")
         while True:
             try:
                 line = input("taskflow> ")

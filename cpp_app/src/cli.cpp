@@ -1,4 +1,5 @@
 ﻿#include "cli.hpp"
+#include "analytics.hpp"
 #include "exceptions.hpp"
 #include <iostream>
 
@@ -15,6 +16,7 @@ namespace taskflow {
         commands_["done"] = [this](std::istringstream& iss) { return cmd_done(iss); };
         commands_["del"] = [this](std::istringstream& iss) { return cmd_del(iss); };
         commands_["filter"] = [this](std::istringstream& iss) { return cmd_filter(iss); };
+        commands_["report"] = [this](std::istringstream& iss) { return cmd_report(iss); };
     }
 
     void CLIController::print_tasks(const std::vector<Task>& tasks) const {
@@ -72,6 +74,18 @@ namespace taskflow {
         return true;
     }
 
+    bool CLIController::cmd_report(std::istringstream& iss) {
+        auto tasks = manager_.get_all_tasks();
+        std::cout << format_markdown_report(tasks) << "\n";
+        std::string filename;
+        if (iss >> filename) {
+            if (export_markdown_report(tasks, filename)) {
+                std::cout << "Exported to " << filename << "\n";
+            }
+        }
+        return true;
+    }
+
     bool CLIController::handle_command(const std::string& line) {
         std::istringstream iss(line);
         std::string cmd;
@@ -80,7 +94,7 @@ namespace taskflow {
 
         auto it = commands_.find(cmd);
         if (it == commands_.end()) {
-            std::cout << "Commands: add, list, done, del, stats, filter, exit\n";
+            std::cout << "Commands: add, list, done, del, stats, filter, report, exit\n";
             return true;
         }
         try {
@@ -93,7 +107,7 @@ namespace taskflow {
 
     void CLIController::run() {
         std::string line;
-        std::cout << "Commands: add, list, done, del, stats, filter, exit\n";
+        std::cout << "Commands: add, list, done, del, stats, filter, report, exit\n";
         while (std::cout << "taskflow> " && std::getline(std::cin, line)) {
             if (!handle_command(line)) break;
         }
