@@ -52,6 +52,11 @@ class CLIController:
                     return True
                 task = self._manager.delete_task(int(parts[1]))
                 print(f"Задача #{task.id} удалена.")
+            elif cmd == "undo":
+                if self._manager.undo():
+                    print("Последнее действие отменено.")
+                else:
+                    print("Нечего отменять.")
             elif cmd == "stats":
                 st = self._manager.get_stats()
                 print(f"Всего: {st['total']} | Выполнено: {st['completed']} | Осталось: {st['remaining']}")
@@ -61,7 +66,7 @@ class CLIController:
                     return True
                 self._print_tasks(self._manager.get_by_priority(int(parts[1])))
             else:
-                print("Неизвестная команда. Доступны: add, list, done, del, stats, filter, exit")
+                print("Команды: add, list, done, del, undo, stats, filter, exit")
         except ValueError:
             print("Ошибка ввода: числовой параметр указан неверно.")
         except TaskFlowError as err:
@@ -69,7 +74,7 @@ class CLIController:
         return True
 
     def run(self) -> None:
-        print("Команды: add, list, done, del, stats, filter, exit")
+        print("Команды: add, list, done, del, undo, stats, filter, exit")
         while True:
             try:
                 line = input("taskflow> ")
