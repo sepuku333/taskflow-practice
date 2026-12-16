@@ -226,3 +226,5 @@ __marimo__/
 *.out
 *.o
 __pycache__/
+
+*.log
