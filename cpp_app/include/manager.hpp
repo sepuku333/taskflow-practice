@@ -6,6 +6,12 @@
 #include "models.hpp"
 
 namespace taskflow {
+    struct TaskStats {
+        int total;
+        int completed;
+        int remaining;
+    };
+
     class TaskManager {
     private:
         std::vector<Task> _tasks;
@@ -21,5 +27,7 @@ namespace taskflow {
         bool delete_task(int task_id);
         std::vector<Task> get_all_tasks() const;
         std::vector<Task> get_by_priority(int priority) const;
+        std::vector<Task> search_by_title(const std::string& query) const;
+        TaskStats get_stats() const;
     };
 }

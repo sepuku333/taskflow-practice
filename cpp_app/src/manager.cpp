@@ -1,7 +1,18 @@
 ﻿#include "manager.hpp"
 #include "validator.hpp"
+#include <algorithm>
+#include <cctype>
 
 namespace taskflow {
+    namespace {
+        std::string to_lower_ascii(const std::string& str) {
+            std::string res = str;
+            std::transform(res.begin(), res.end(), res.begin(),
+                           [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            return res;
+        }
+    }
+
     std::pair<std::optional<Task>, std::string> TaskManager::add_task(
         const std::string& title,
         int priority,
@@ -54,5 +65,27 @@ namespace taskflow {
             }
         }
         return result;
+    }
+
+    std::vector<Task> TaskManager::search_by_title(const std::string& query) const {
+        std::vector<Task> result;
+        std::string low_query = to_lower_ascii(query);
+        for (const auto& task : _tasks) {
+            if (to_lower_ascii(task.title).find(low_query) != std::string::npos) {
+                result.push_back(task);
+            }
+        }
+        return result;
+    }
+
+    TaskStats TaskManager::get_stats() const {
+        int total = static_cast<int>(_tasks.size());
+        int completed = 0;
+        for (const auto& task : _tasks) {
+            if (task.is_done) {
+                completed++;
+            }
+        }
+        return {total, completed, total - completed};
     }
 }

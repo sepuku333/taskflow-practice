@@ -1,4 +1,4 @@
-﻿from typing import List, Optional
+﻿from typing import List, Optional, Dict
 from taskflow.models import Task, TaskStatus
 from taskflow.validator import validate_task_data
 
@@ -45,3 +45,16 @@ class TaskManager:
 
     def get_by_priority(self, priority: int) -> List[Task]:
         return [t for t in self._tasks if t.priority == priority]
+
+    def search_by_title(self, query: str) -> List[Task]:
+        q = query.strip().lower()
+        return [t for t in self._tasks if q in t.title.lower()]
+
+    def get_stats(self) -> Dict[str, int]:
+        total = len(self._tasks)
+        completed = sum(1 for t in self._tasks if t.is_done)
+        return {
+            "total": total,
+            "completed": completed,
+            "remaining": total - completed
+        }
