@@ -228,3 +228,7 @@ __marimo__/
 __pycache__/
 
 *.log
+
+data/*.json
+data/*.csv
+data/*.bak
