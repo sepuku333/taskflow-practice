@@ -1,10 +1,21 @@
 ﻿#include "cli.hpp"
 #include "exceptions.hpp"
 #include <iostream>
-#include <sstream>
 
 namespace taskflow {
-    CLIController::CLIController(TaskManager& manager) : manager_(manager) {}
+    CLIController::CLIController(TaskManager& manager) : manager_(manager) {
+        init_commands();
+    }
+
+    void CLIController::init_commands() {
+        commands_["exit"] = [](std::istringstream&) { return false; };
+        commands_["list"] = [this](std::istringstream& iss) { return cmd_list(iss); };
+        commands_["stats"] = [this](std::istringstream& iss) { return cmd_stats(iss); };
+        commands_["add"] = [this](std::istringstream& iss) { return cmd_add(iss); };
+        commands_["done"] = [this](std::istringstream& iss) { return cmd_done(iss); };
+        commands_["del"] = [this](std::istringstream& iss) { return cmd_del(iss); };
+        commands_["filter"] = [this](std::istringstream& iss) { return cmd_filter(iss); };
+    }
 
     void CLIController::print_tasks(const std::vector<Task>& tasks) const {
         if (tasks.empty()) {
@@ -16,35 +27,64 @@ namespace taskflow {
         }
     }
 
+    bool CLIController::cmd_add(std::istringstream& iss) {
+        std::string title;
+        std::getline(iss >> std::ws, title);
+        auto t = manager_.add_task(title, 2);
+        std::cout << "Added #" << t.id << "\n";
+        return true;
+    }
+
+    bool CLIController::cmd_list(std::istringstream&) {
+        print_tasks(manager_.get_all_tasks());
+        return true;
+    }
+
+    bool CLIController::cmd_done(std::istringstream& iss) {
+        int id = 0;
+        if (iss >> id) {
+            manager_.complete_task(id);
+            std::cout << "Done #" << id << "\n";
+        }
+        return true;
+    }
+
+    bool CLIController::cmd_del(std::istringstream& iss) {
+        int id = 0;
+        if (iss >> id) {
+            manager_.delete_task(id);
+            std::cout << "Deleted #" << id << "\n";
+        }
+        return true;
+    }
+
+    bool CLIController::cmd_stats(std::istringstream&) {
+        auto st = manager_.get_stats();
+        std::cout << "Total: " << st.total << " | Done: " << st.completed << " | Left: " << st.remaining << "\n";
+        return true;
+    }
+
+    bool CLIController::cmd_filter(std::istringstream& iss) {
+        int p = 0;
+        if (iss >> p) {
+            print_tasks(manager_.get_by_priority(p));
+        }
+        return true;
+    }
+
     bool CLIController::handle_command(const std::string& line) {
         std::istringstream iss(line);
         std::string cmd;
         iss >> cmd;
         if (cmd.empty()) return true;
 
+        auto it = commands_.find(cmd);
+        if (it == commands_.end()) {
+            std::cout << "Commands: add, list, done, del, stats, filter, exit\n";
+            return true;
+        }
         try {
-            if (cmd == "exit") return false;
-            else if (cmd == "list") print_tasks(manager_.get_all_tasks());
-            else if (cmd == "stats") {
-                auto st = manager_.get_stats();
-                std::cout << "Total: " << st.total << " | Done: " << st.completed << " | Left: " << st.remaining << "\n";
-            } else if (cmd == "add") {
-                std::string title;
-                std::getline(iss >> std::ws, title);
-                auto t = manager_.add_task(title, 2);
-                std::cout << "Added #" << t.id << "\n";
-            } else if (cmd == "done") {
-                int id;
-                if (iss >> id) { manager_.complete_task(id); std::cout << "Done #" << id << "\n"; }
-            } else if (cmd == "del") {
-                int id;
-                if (iss >> id) { manager_.delete_task(id); std::cout << "Deleted #" << id << "\n"; }
-            } else if (cmd == "filter") {
-                int p;
-                if (iss >> p) print_tasks(manager_.get_by_priority(p));
-            } else {
-                std::cout << "Commands: add, list, done, del, stats, filter, exit\n";
-            }
+            return it->second(iss);
         } catch (const TaskFlowError& e) {
             std::cout << "Error: " << e.what() << "\n";
         }
