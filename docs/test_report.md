@@ -62,3 +62,6 @@ python_app/tests/test_validator.py::test_validate_empty_tag_raises PASSED [100%]
 - 	est_filter_and_stats — PASS
 - 	est_mock_storage_io_error — PASS
 - 	est_csv_storage_integration_temp_file — PASS
+
+## 3. Проверка устойчивости к мутациям (Домашнее задание)
+Проверены 3 искусственные мутации в TaskManager (>= в фильтрации по приоритету, отключение снимка истории при удалении, ошибка знака в emaining). Все мутации успешно обнаружены тестами (	est_mutation_guard_*, 	est_stats_calculation, 	est_undo_restores_previous_state).

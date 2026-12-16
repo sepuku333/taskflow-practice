@@ -102,3 +102,24 @@ def test_undo_restores_previous_state():
     assert len(mgr.get_all_tasks()) == 0
     assert mgr.undo() is True
     assert len(mgr.get_all_tasks()) == 1
+
+def test_empty_manager_edge_cases():
+    mgr, _ = build_test_manager()
+    assert mgr.get_all_tasks() == []
+    assert mgr.get_by_priority(2) == []
+    assert mgr.search_by_title("anything") == []
+    assert mgr.get_stats() == {"total": 0, "completed": 0, "remaining": 0}
+    assert mgr.undo() is False
+
+def test_mutation_guard_priority_not_gte():
+    mgr, _ = build_test_manager()
+    mgr.add_task("Low", 1)
+    mgr.add_task("High", 4)
+    # Защита от мутации priority >= 2
+    assert mgr.get_by_priority(2) == []
+
+def test_mutation_guard_double_undo():
+    mgr, _ = build_test_manager()
+    mgr.add_task("Single", 2)
+    assert mgr.undo() is True
+    assert mgr.undo() is False
