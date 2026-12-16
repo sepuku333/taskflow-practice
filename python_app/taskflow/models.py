@@ -1,5 +1,6 @@
-﻿from dataclasses import dataclass
+﻿from dataclasses import dataclass, field
 from enum import IntEnum, Enum
+from typing import List
 
 class Priority(IntEnum):
     LOW = 1
@@ -19,3 +20,4 @@ class Task:
     priority: int = Priority.MEDIUM
     status: TaskStatus = TaskStatus.NEW
     is_done: bool = False
+    tags: List[str] = field(default_factory=list)

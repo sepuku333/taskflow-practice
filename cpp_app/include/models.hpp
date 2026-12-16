@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <string>
+#include <vector>
 
 namespace taskflow {
     enum class Priority {
@@ -21,5 +22,6 @@ namespace taskflow {
         int priority = static_cast<int>(Priority::MEDIUM);
         TaskStatus status = TaskStatus::NEW;
         bool is_done = false;
+        std::vector<std::string> tags = {};
     };
 }

@@ -18,6 +18,7 @@ namespace taskflow {
         virtual ~ITaskManager() = default;
         virtual Task create_task(const std::string& title, int priority) = 0;
         virtual std::vector<Task> get_all_tasks() = 0;
+        virtual std::vector<Task> filter_by_tag(const std::string& tag) = 0;
         virtual bool update_task(int task_id, bool is_done) = 0;
         virtual bool delete_task(int task_id) = 0;
     };

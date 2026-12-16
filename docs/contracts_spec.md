@@ -17,3 +17,7 @@
 - `get_all_tasks() -> list[Task]`
 - `update_task(task_id: int, title: str | None, priority: int | None, is_done: bool | None) -> bool`
 - `delete_task(task_id: int) -> bool`
+
+## 4. Расширение (Домашнее задание)
+- В модель Task добавлено поле 	ags: list[str] (список тегов задачи).
+- В контракт ITaskManager добавлен метод фильтрации ilter_by_tag(tag: str) -> list[Task].
